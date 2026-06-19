@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>爱心飘零</title>
+  <style>
+    * { margin: 0; padding: 0; }
+    html, body { overflow: hidden; }
+    body { background: #000; }
+  </style>
+</head>
+<body>
+
+<script>
+/**
+ * 爱心飘零 — Canvas 粒子动画
+ * 先在离屏 Canvas 上绘制一个大爱心轮廓，再沿轮廓生成粒子，
+ * 最后让粒子以随机速度向上飘动，形成漫天飞舞的效果。
+ */
+
+// ============ 工具函数 ============
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randHSL(saturation, lightness) {
+  const hue = randInt(340, 360); // 红色系
+  return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+}
+
+// ============ 用贝塞尔曲线画爱心 ============
+
+function drawHeartPath(ctx, cx, cy, size) {
+  ctx.beginPath();
+  for (let t = 0; t <= Math.PI * 2; t += 0.01) {
+    // 心形参数方程
+    const x = size * 16 * Math.pow(Math.sin(t), 3);
+    const y = -size * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    if (t === 0) ctx.moveTo(cx + x, cy + y);
+    else ctx.lineTo(cx + x, cy + y);
+  }
+  ctx.closePath();
+}
+
+// ============ 单个粒子 ============
+
+class Particle {
+  constructor(x, y) {
+    this.originX = x;
+    this.originY = y;
+    this.x = x;
+    this.y = y;
+    this.size = randInt(3, 7);
+    this.color = randHSL(80, 60);
+    this.alpha = Math.random() * 0.8 + 0.2;
+    // 统一往右上角飘
+    this.vx = Math.random() * 0.8 + 0.2;
+    this.vy = -Math.random() * 0.6 - 0.1;
+    this.delay = randInt(0, 200);
+    this.age = 0;
+  }
+
+  update() {
+    this.age++;
+    if (this.age < this.delay) return;
+    this.x += this.vx;
+    this.y += this.vy;
+    this.alpha -= 0.001;
+    if (this.alpha <= 0 || this.y < -50 || this.x > canvas.width + 50) this.reset();
+  }
+
+  reset() {
+    this.x = this.originX + (Math.random() - 0.5) * 10;
+    this.y = this.originY;
+    this.alpha = Math.random() * 0.8 + 0.2;
+    this.delay = randInt(0, 150);
+    this.age = 0;
+  }
+
+  draw(ctx) {
+    if (this.age < this.delay || this.alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ============ 主控制 ============
+
+let particles = [];
+let canvas, ctx;
+
+function sampleHeartPoints() {
+  const off = document.createElement('canvas');
+  off.width = window.innerWidth;
+  off.height = window.innerHeight;
+  const offCtx = off.getContext('2d');
+
+  const cx = off.width / 2;
+  const cy = off.height / 2.2;
+  offCtx.fillStyle = '#fff';
+  drawHeartPath(offCtx, cx, cy, 10);
+  offCtx.fill();
+
+  const imgData = offCtx.getImageData(0, 0, off.width, off.height).data;
+  const points = [];
+  for (let row = 0; row < off.height; row += 8) {
+    for (let col = 0; col < off.width; col += 8) {
+      if (imgData[(col + row * off.width) * 4 + 3] > 0) {
+        points.push({ x: col + randInt(-2, 2), y: row + randInt(-2, 2) });
+      }
+    }
+  }
+  return points;
+}
+
+function init() {
+  canvas = document.createElement('canvas');
+  canvas.style.position = 'relative';
+  canvas.style.display = 'block';
+  document.body.appendChild(canvas);
+  ctx = canvas.getContext('2d');
+  resize();
+  createParticles();
+  window.addEventListener('resize', () => { resize(); createParticles(); });
+  loop();
+}
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function createParticles() {
+  particles = [];
+  for (const p of sampleHeartPoints()) {
+    particles.push(new Particle(p.x, p.y));
+  }
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const p of particles) {
+    p.update();
+    p.draw(ctx);
+  }
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('load', init);
+</script>
+
+</body>
+</html>

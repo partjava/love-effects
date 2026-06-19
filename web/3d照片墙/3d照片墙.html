@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 照片墙</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            background-color: pink;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        .box {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: run 10s linear infinite;
+        }
+
+        .circle {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .circle img {
+            width: 200px;
+            height: 150px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+        }
+
+        @keyframes run {
+            from { transform: rotateY(0); }
+            to   { transform: rotateY(360deg); }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box" id="box"></div>
+
+    <script>
+        // 图片列表 — 新增图片只需在这里加一行
+        const images = [
+            '1.jpg', '2.jpg', '3.jpg',
+            '4.jpg', '5.jpg', '6.jpg',
+        ];
+
+        const box = document.getElementById('box');
+        const count = images.length;
+        const angleStep = 360 / count;
+        const radius = 500;
+
+        images.forEach((src, i) => {
+            const div = document.createElement('div');
+            div.className = 'circle';
+            div.style.transform = `rotateY(${angleStep * i}deg) translateZ(${radius}px)`;
+
+            const img = document.createElement('img');
+            img.src = `./img/${src}`;
+            img.alt = '';
+
+            div.appendChild(img);
+            box.appendChild(div);
+        });
+    </script>
+</body>
+
+</html>
