@@ -31,6 +31,7 @@ ENV/
 *.swp
 *.swo
 *~
+.vs/
 
 # OS
 .DS_Store
@@ -46,6 +47,14 @@ models/*.tflite
 *.o
 *.obj
 *.exe
+*.pdb
+*.ilk
+*.idb
+*.tlog
+
+# Debug directories
+Debug/
+x64/Debug/
 
 # Logs
 *.log
@@ -53,3 +62,9 @@ models/*.tflite
 # Temporary files
 *.tmp
 *.temp
+
+# Visual Studio
+*.suo
+*.wsuo
+*.db
+*.sqlite
